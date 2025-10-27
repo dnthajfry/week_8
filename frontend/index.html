@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Secure Kue API - Test CORS</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      background-color: #4CAF50;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+    }
+    input {
+      padding: 8px;
+      margin: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    form {
+      margin-bottom: 20px;
+    }
+    pre {
+      background-color: #f4f4f4;
+      padding: 10px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h2>🍰 Test CORS - Secure Kue API</h2>
+
+  <form id="cakeForm">
+    <input type="text" id="name" placeholder="Nama kue" required />
+    <input type="number" id="price" placeholder="Harga" required />
+    <input type="text" id="description" placeholder="deskripsi kue" required />
+    <button type="submit">Tambah Kue</button>
+  </form>
+
+  <button id="fetchBtn">Ambil Data Kue</button>
+  <pre id="output"></pre>
+
+  <h3>Hapus Kue</h3>
+  <input type="number" id="deleteId" placeholder="ID kue yang mau dihapus" />
+  <button id="deleteBtn">Hapus Kue</button>
+
+  <script>
+    const API_URL = "http://localhost:8000";
+    const output = document.getElementById("output");
+
+    // Ambil data
+    document.getElementById("fetchBtn").addEventListener("click", async () => {
+      output.textContent = "⏳ Mengambil data...";
+      try {
+        const res = await fetch(API_URL, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Test": "TriggerCORS"
+        }});
+        const data = await res.json();
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        output.textContent = "❌ Gagal: " + err.message;
+      }
+    });
+
+    // Tambah data
+    document.getElementById("cakeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const price = document.getElementById("price").value;
+      const description = document.getElementById("description").value;
+
+      try {
+        const res2 = await fetch("http://localhost:8000/check", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name, price, description }),
+        });
+
+
+
+
+
+
+        const res = await fetch(API_URL+ "/nambah_kue", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name, price, description }),
+        });
+        const data = await res.json();
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        output.textContent = "❌ Gagal menambah kue: " + err.message;
+      }
+    });
+
+    // Hapus data
+    document.getElementById("deleteBtn").addEventListener("click", async () => {
+    const id = document.getElementById("deleteId").value;
+    if (!id) return alert("Masukkan ID kue yang ingin dihapus");
+  
+    output.textContent = "🗑️ Menghapus data...";
+    try {
+      const res = await fetch(API_URL + "/hapus_kue/" + id, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      output.textContent = JSON.stringify(data, null, 2);
+    } catch (err) {
+      output.textContent = "❌ Gagal menghapus kue: " + err.message;
+    }
+  });
+  </script>
+</body>
+</html>
